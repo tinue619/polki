@@ -1,0 +1,847 @@
+/* ===========================
+/* КНОПКИ НА КАНВАСЕ ДЛЯ МОБИЛЬНОЙ ВЕРСИИ
+/* ===========================
+
+@media (max-width: 768px) {
+  .mobile-canvas-controls {
+    position: fixed;
+    top: max(env(safe-area-inset-top), 20px);
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 1000;
+  }
+  
+  .mobile-canvas-btn {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    color: var(--mobile-text-secondary);
+  }
+  
+  .mobile-canvas-btn:active {
+    transform: scale(0.95);
+    background: var(--mobile-primary-light);
+    color: var(--mobile-primary);
+    border-color: var(--mobile-primary);
+  }
+  
+  .mobile-canvas-btn.active {
+    background: var(--mobile-primary);
+    color: white;
+    border-color: var(--mobile-primary);
+  }
+  
+  .mobile-canvas-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  
+  /* Адаптация размеров канваса - управляется JS */
+  .canvas-container {
+    position: relative;
+    overflow: hidden;
+    transition: height 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+}
+
+/* =========================== */
+/* УЛУЧШЕННАЯ МОБИЛЬНАЯ ВЕРСИЯ */
+/* =========================== */
+
+/* Базовые переменные для мобильной версии */
+:root {
+  --mobile-primary: #007AFF;
+  --mobile-primary-light: rgba(0, 122, 255, 0.1);
+  --mobile-danger: #FF3B30;
+  --mobile-success: #34C759;
+  --mobile-warning: #FF9500;
+  --mobile-surface: #FFFFFF;
+  --mobile-surface-secondary: #F2F2F7;
+  --mobile-text-primary: #000000;
+  --mobile-text-secondary: #3C3C43;
+  --mobile-separator: #C6C6C8;
+  --mobile-shadow: rgba(0, 0, 0, 0.1);
+  --mobile-toolbar-height: 60px;
+  --mobile-safe-area-bottom: env(safe-area-inset-bottom, 20px);
+  --mobile-safe-area-top: env(safe-area-inset-top, 20px);
+}
+
+/* =========================== */
+/* МОБИЛЬНЫЙ LAYOUT */
+/* =========================== */
+
+@media (max-width: 768px) {
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Мобильный сайдбар - прячем за экраном, не полностью */
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: -100% !important;
+    width: 85vw !important;
+    max-width: 400px !important;
+    height: 100vh !important;
+    z-index: 9999 !important;
+    transition: left 0.3s ease !important;
+    background: white !important;
+    box-shadow: 2px 0 20px rgba(0,0,0,0.3) !important;
+  }
+
+  .sidebar.mobile-open {
+    left: 0 !important;
+  }
+
+  .toolbar {
+    display: none !important;
+  }
+
+  .app-container {
+    width: 100vw !important;
+    height: 100vh !important;
+    flex-direction: column !important;
+    position: relative;
+  }
+
+  .main-content {
+    width: 100vw !important;
+    height: 100vh !important;
+    flex: 1 !important;
+    position: relative;
+  }
+
+  .canvas-container {
+    width: 100vw !important;
+    height: 100vh !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #canvas {
+    width: 100vw !important;
+    height: 100vh !important;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    display: block;
+  }
+
+  #canvas3d {
+    width: 100vw !important;
+    height: 100vh !important;
+    touch-action: none;
+  }
+}
+
+/* =========================== */
+/* МОБИЛЬНАЯ ПАНЕЛЬ ИНСТРУМЕНТОВ */
+/* =========================== */
+
+/* =========================== */
+/* ВЫДВИЖНАЯ НИЖНЯЯ ШТОРКА */
+/* =========================== */
+
+/* Мобильная панель - базовое определение (переопределяется ниже) */
+.mobile-toolbar {
+  display: none;
+}
+
+/* Раскрытое состояние */
+.mobile-toolbar.expanded {
+  transform: translateY(0);
+}
+
+/* Хендл для перетаскивания */
+.mobile-toolbar-handle {
+  width: 40px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 2px;
+  margin: 12px auto 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.mobile-toolbar-handle:active {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* Основные кнопки (всегда видимые) - теперь больше кнопок */
+.mobile-toolbar-main {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 12px 16px 16px;
+  flex-shrink: 0;
+}
+
+/* Дополнительные кнопки (видимые при раскрытии) */
+.mobile-toolbar-extended {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 16px 20px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  overflow: hidden;
+}
+
+.mobile-toolbar.expanded .mobile-toolbar-extended {
+  opacity: 1;
+}
+
+/* =========================== */
+/* ВЫДВИЖНАЯ НИЖНЯЯ ШТОРКА - ПОЛНОЕ ПЕРЕОПРЕДЕЛЕНИЕ */
+/* =========================== */
+
+@media (max-width: 768px) {
+  .mobile-toolbar {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    min-width: 100vw !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-top: 1px solid rgba(0, 0, 0, 0.1) !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-radius: 20px 20px 0 0 !important;
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.15) !important;
+    z-index: 9999 !important;
+    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+    transform: translate3d(0, calc(100% - 120px), 0) !important;
+    min-height: 320px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding-bottom: max(env(safe-area-inset-bottom), 20px) !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  
+  .mobile-toolbar.expanded {
+    transform: translate3d(0, 0, 0) !important;
+  }
+}
+
+/* Кнопки панели инструментов */
+.mobile-tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  color: var(--mobile-text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+  min-width: 60px;
+  min-height: 60px;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  position: relative;
+  flex: 1;
+}
+
+/* Основные кнопки - оптимальный размер */
+.mobile-toolbar-main .mobile-tool-btn {
+  min-width: 50px;
+  min-height: 60px;
+  padding: 8px 4px;
+  font-size: 9px;
+  gap: 3px;
+}
+
+/* Дополнительные кнопки - полный размер */
+.mobile-toolbar-extended .mobile-tool-btn {
+  min-width: unset;
+  min-height: 56px;
+  padding: 10px 8px;
+  font-size: 10px;
+  flex: unset;
+  width: 100%;
+  gap: 4px;
+}
+.mobile-tool-btn:active {
+  transform: scale(0.95);
+  background: var(--mobile-primary-light);
+}
+
+.mobile-tool-btn.active {
+  background: var(--mobile-primary-light);
+  color: var(--mobile-primary);
+}
+
+.mobile-tool-btn.active::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  background: var(--mobile-primary);
+  border-radius: 12px;
+  opacity: 0.1;
+  z-index: -1;
+}
+
+.mobile-tool-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  transition: transform 0.2s ease;
+}
+
+/* Увеличиваем иконки в дополнительных кнопках */
+.mobile-toolbar-extended .mobile-tool-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Адаптация для маленьких экранов */
+@media (max-width: 375px) {
+  .mobile-tool-btn {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px 4px;
+    font-size: 9px;
+  }
+  
+  .mobile-tool-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* =========================== */
+/* БОКОВАЯ ПАНЕЛЬ НАСТРОЕК */
+/* =========================== */
+
+.mobile-settings-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 1999;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  backdrop-filter: blur(4px);
+}
+
+.mobile-settings-open .mobile-settings-overlay {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mobile-settings-panel {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 90vw;
+  max-width: 400px;
+  height: 100vh;
+  background: var(--mobile-surface);
+  z-index: 2000;
+  transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.15);
+  border-radius: 20px 0 0 20px;
+}
+
+.mobile-settings-open .mobile-settings-panel {
+  right: 0;
+}
+
+/* Заголовок панели */
+.mobile-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--mobile-safe-area-top) + 20px) 24px 20px;
+  border-bottom: 1px solid var(--mobile-separator);
+  background: var(--mobile-surface-secondary);
+  border-radius: 20px 0 0 0;
+}
+
+.mobile-settings-header h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--mobile-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.mobile-close-btn {
+  background: var(--mobile-surface);
+  border: 1px solid var(--mobile-separator);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--mobile-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+  min-height: 48px;
+  min-width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-close-btn:active {
+  background: var(--mobile-danger);
+  color: white;
+  border-color: var(--mobile-danger);
+  transform: scale(0.95);
+}
+
+.mobile-close-btn svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* Содержимое панели */
+.mobile-settings-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Группы контролов */
+.mobile-settings-content .control-group {
+  margin-bottom: 24px;
+}
+
+.mobile-settings-content .control-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--mobile-text-secondary);
+  margin-bottom: 8px;
+  display: block;
+  letter-spacing: -0.01em;
+}
+
+.mobile-settings-content .input-wrapper {
+  position: relative;
+}
+
+.mobile-settings-content .input-field {
+  width: 100%;
+  padding: 16px 20px;
+  border: 2px solid var(--mobile-separator);
+  border-radius: 12px;
+  font-size: 18px; /* Предотвращает zoom на iOS */
+  background: var(--mobile-surface-secondary);
+  color: var(--mobile-text-primary);
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+  min-height: 56px;
+  font-weight: 500;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.mobile-settings-content .input-field:focus {
+  outline: none;
+  border-color: var(--mobile-primary);
+  box-shadow: 0 0 0 4px var(--mobile-primary-light);
+  background: var(--mobile-surface);
+}
+
+.mobile-settings-content .input-unit {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mobile-text-secondary);
+  font-size: 16px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.mobile-settings-content .btn-primary {
+  width: 100%;
+  padding: 18px;
+  font-size: 18px;
+  min-height: 56px;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-top: 16px;
+  background: var(--mobile-primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.mobile-settings-content .btn-primary:active {
+  transform: scale(0.98);
+}
+
+.mobile-settings-content .btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.mobile-settings-content .btn-primary:active::before {
+  opacity: 1;
+}
+
+/* =========================== */
+/* БЫСТРЫЕ ДЕЙСТВИЯ */
+/* =========================== */
+
+.mobile-quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.mobile-quick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px;
+  background: var(--mobile-surface-secondary);
+  border: 1px solid var(--mobile-separator);
+  border-radius: 12px;
+  color: var(--mobile-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+  min-height: 80px;
+  position: relative;
+}
+
+.mobile-quick-btn:active {
+  transform: scale(0.95);
+  background: var(--mobile-primary-light);
+  color: var(--mobile-primary);
+  border-color: var(--mobile-primary);
+}
+
+.mobile-quick-btn svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* =========================== */
+/* МОБИЛЬНЫЕ УВЕДОМЛЕНИЯ */
+/* =========================== */
+
+.mobile-notifications {
+  position: fixed;
+  top: max(var(--mobile-safe-area-top), 60px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2500;
+  pointer-events: none;
+  max-width: 90vw;
+}
+
+.mobile-notification {
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  animation: mobileSlideInOut 2.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  letter-spacing: -0.01em;
+  max-width: 280px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes mobileSlideInOut {
+  0%, 100% { 
+    opacity: 0; 
+    transform: translateY(-20px) scale(0.9); 
+  }
+  15%, 85% { 
+    opacity: 1; 
+    transform: translateY(0) scale(1); 
+  }
+}
+
+/* =========================== */
+/* ЖЕСТЫ И TOUCH ПОДДЕРЖКА */
+/* =========================== */
+
+.touch-indicator {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 50%;
+  background: rgba(0, 122, 255, 0.3);
+  border: 2px solid rgba(0, 122, 255, 0.6);
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  transform: scale(0);
+  transition: transform 0.1s ease-out;
+  z-index: 9999;
+}
+
+.touch-indicator.active {
+  transform: scale(1);
+}
+
+/* Индикатор свайпа для открытия панели */
+.swipe-hint {
+  position: fixed;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 80px;
+  background: linear-gradient(to bottom, 
+    transparent, 
+    rgba(0, 122, 255, 0.3) 25%, 
+    rgba(0, 122, 255, 0.6) 50%, 
+    rgba(0, 122, 255, 0.3) 75%, 
+    transparent
+  );
+  border-radius: 2px;
+  opacity: 0;
+  z-index: 999;
+  transition: opacity 0.3s ease;
+  animation: swipeHintPulse 3s ease-in-out infinite;
+}
+
+@keyframes swipeHintPulse {
+  0%, 100% { 
+    opacity: 0;
+    transform: translateY(-50%) translateX(0);
+  }
+  50% { 
+    opacity: 0.8;
+    transform: translateY(-50%) translateX(-4px);
+  }
+}
+
+.swipe-hint.show {
+  opacity: 1;
+}
+
+/* =========================== */
+/* АДАПТАЦИЯ ДЛЯ РАЗНЫХ ЭКРАНОВ */
+/* =========================== */
+
+/* iPhone SE и другие маленькие экраны */
+@media (max-width: 375px) {
+  .mobile-toolbar {
+    gap: 4px;
+    padding: 8px 12px;
+    max-width: calc(100vw - 20px);
+    bottom: max(8px, var(--mobile-safe-area-bottom));
+  }
+  
+  .mobile-settings-panel {
+    width: 95vw;
+  }
+  
+  .mobile-settings-content {
+    padding: 20px 16px;
+  }
+  
+  .mobile-settings-content .control-group {
+    margin-bottom: 20px;
+  }
+  
+  .mobile-quick-actions {
+    gap: 8px;
+  }
+  
+  .mobile-quick-btn {
+    padding: 12px 8px;
+    min-height: 70px;
+  }
+}
+
+/* Очень маленькие экраны */
+@media (max-width: 320px) {
+  .mobile-toolbar {
+    gap: 2px;
+    padding: 6px 8px;
+    border-radius: 18px;
+  }
+  
+  .mobile-tool-btn {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 4px 2px;
+    font-size: 8px;
+  }
+  
+  .mobile-tool-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .mobile-settings-content .input-field {
+    font-size: 16px;
+    padding: 14px 16px;
+    min-height: 48px;
+  }
+  
+  .mobile-settings-content .btn-primary {
+    font-size: 16px;
+    padding: 14px;
+    min-height: 48px;
+  }
+}
+
+/* Альбомная ориентация */
+@media (max-width: 768px) and (orientation: landscape) {
+  .mobile-toolbar {
+    bottom: 8px;
+    padding: 6px 12px;
+  }
+  
+  .mobile-notifications {
+    top: 8px;
+  }
+  
+  .mobile-tool-btn {
+    min-height: 36px;
+    font-size: 9px;
+  }
+  
+  .mobile-settings-header {
+    padding: 16px 24px 16px;
+  }
+}
+
+/* =========================== */
+/* АНИМАЦИИ И ПЕРЕХОДЫ */
+/* =========================== */
+
+/* Плавные переходы для всех элементов */
+.mobile-toolbar,
+.mobile-tool-btn,
+.mobile-settings-panel,
+.mobile-notification {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* Reduce motion для accessibility */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .swipe-hint {
+    animation: none !important;
+  }
+}
+
+/* =========================== */
+/* СКРЫТИЕ НА ДЕСКТОПЕ */
+/* =========================== */
+
+@media (min-width: 769px) {
+  .mobile-toolbar,
+  .mobile-settings-panel,
+  .mobile-settings-overlay,
+  .mobile-notifications,
+  .touch-indicator,
+  .swipe-hint {
+    display: none !important;
+  }
+}
+
+/* =========================== */
+/* ПОДДЕРЖКА ТЕМНОЙ ТЕМЫ */
+/* =========================== */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mobile-surface: #1C1C1E;
+    --mobile-surface-secondary: #2C2C2E;
+    --mobile-text-primary: #FFFFFF;
+    --mobile-text-secondary: #EBEBF5;
+    --mobile-separator: #38383A;
+  }
+  
+  .mobile-toolbar {
+    background: rgba(28, 28, 30, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  .mobile-notification {
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--mobile-text-primary);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+}

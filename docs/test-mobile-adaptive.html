@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>PRKI - Конструктор Шкафов (Адаптивная мобильная версия)</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/mobile-optimized.css">
+  <style>
+    /* Дополнительные стили для лучшей адаптивности */
+    @media (max-width: 768px) {
+      html, body {
+        width: 100vw;
+        height: 100vh;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        position: fixed;
+        -webkit-overflow-scrolling: touch;
+      }
+      
+      /* Убираем все отступы и границы */
+      * {
+        box-sizing: border-box;
+      }
+      
+      /* Принудительно скрываем сайдбар */
+      .sidebar {
+        display: none !important;
+      }
+      
+      /* Принудительно скрываем toolbar */
+      .toolbar {
+        display: none !important;
+      }
+      
+      /* Основной контейнер на весь экран */
+      .app-container {
+        width: 100vw !important;
+        height: 100vh !important;
+        flex-direction: row !important;
+      }
+      
+      .main-content {
+        width: 100vw !important;
+        height: 100vh !important;
+        flex: none !important;
+      }
+      
+      .canvas-container {
+        width: 100vw !important;
+        height: 100vh !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+      }
+      
+      #canvas {
+        width: 100vw !important;
+        height: 100vh !important;
+        display: block !important;
+      }
+      
+      /* Адаптивная панель для разных размеров */
+      .mobile-toolbar {
+        position: fixed !important;
+        z-index: 2000 !important;
+      }
+    }
+    
+    /* Экстра-маленькие экраны */
+    @media (max-width: 320px) {
+      .mobile-toolbar {
+        bottom: 5px !important;
+        font-size: 8px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">
+            <img src="logo.svg" alt="PRKI Logo" style="width: 100%; height: 100%; object-fit: contain;">
+          </div>
+          <div class="logo-text">
+            <div class="logo-name">
+              <img src="name.svg" alt="PRKI" style="height: 28px; width: auto;">
+            </div>
+            <p>Конструктор шкафов</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="sidebar-content">
+        <div class="view-toggle">
+          <button id="view2d" class="view-btn active">
+            <svg fill="none" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 7.5h16.5M3.75 3.75h16.5" />
+            </svg>
+            2D Редактор
+          </button>
+          <button id="view3d" class="view-btn">
+            <svg fill="none" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+            </svg>
+            3D Просмотр
+          </button>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Ширина</label>
+          <div class="input-wrapper">
+            <input type="number" id="width" class="input-field" value="800" min="132" max="2000">
+            <span class="input-unit">мм</span>
+          </div>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Высота</label>
+          <div class="input-wrapper">
+            <input type="number" id="height" class="input-field" value="1800" min="132" max="3000">
+            <span class="input-unit">мм</span>
+          </div>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Глубина</label>
+          <div class="input-wrapper">
+            <input type="number" id="depth" class="input-field" value="500" min="100" max="1000">
+            <span class="input-unit">мм</span>
+          </div>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Цоколь</label>
+          <div class="input-wrapper">
+            <input type="number" id="base" class="input-field" value="100" min="60" max="200">
+            <span class="input-unit">мм</span>
+          </div>
+        </div>
+        
+        <div class="button-group">
+          <button id="apply" class="btn btn-primary">
+            <svg fill="none" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+            </svg>
+            Применить
+          </button>
+        </div>
+        
+        <div class="parts-section">
+          <div class="parts-header">
+            <h3>Детали</h3>
+            <span class="parts-count" id="partsCount">0</span>
+          </div>
+          <div class="parts-list" id="partsList">
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="main-content">
+      <div class="toolbar">
+        <button id="toggleDimensions" class="toolbar-btn">
+          <svg fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m7.49 12-3.75 3.75m0 0 3.75 3.75m-3.75-3.75h16.5m0-7.5-3.75-3.75m3.75 3.75-3.75 3.75m3.75-3.75H3.74" />
+          </svg>
+          Размеры
+        </button>
+        
+        <button id="undo" class="toolbar-btn" title="Отменить (Ctrl+Z)">
+        <svg fill="none" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+        </svg>
+        </button>
+        
+      <button id="redo" class="toolbar-btn" title="Повторить (Ctrl+Y)">
+        <svg fill="none" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" />
+        </svg>
+      </button>
+      
+      <button id="reset" class="toolbar-btn">
+        <svg fill="none" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+        </svg>
+        Сброс
+      </button>
+        
+        <div class="toolbar-spacer"></div>
+      </div>
+      
+      <div class="canvas-container cabinet-colors">
+        <canvas id="canvas"></canvas>
+        <canvas id="canvas3d" style="display: none;"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  <div id="notification" class="notification">
+    <svg class="notification-icon" fill="none" viewBox="0 0 24 24" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+    </svg>
+    <span class="notification-text"></span>
+  </div>
+
+  <!-- Three.js библиотека -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <script src="js/config.js"></script>
+  <script src="js/historyManager.js"></script>
+  <script src="js/cabinet.js"></script>
+  <script src="js/resizeHandler.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/renderer3d.js"></script>
+  <script src="js/events.js"></script>
+  
+  <!-- Мобильные модули -->
+  <script src="js/mobile/touchHandler.js"></script>
+  <script src="js/mobile/mobileUIManager.js"></script>
+  
+  <script src="js/app.js"></script>
+  
+  <script>
+    // Инициализация мобильной поддержки
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🚀 Запуск адаптивной мобильной версии...');
+      
+      // Проверяем мобильное устройство
+      const isMobile = window.innerWidth <= 768 || 'ontouchstart' in window;
+      
+      if (isMobile) {
+        console.log('📱 Мобильное устройство обнаружено, экран:', window.innerWidth + 'x' + window.innerHeight);
+        
+        // Инициализируем мобильные модули
+        window.mobileUI = new MobileUIManager();
+        
+        // Ждем инициализации основного приложения и добавляем touch handler
+        const initMobile = () => {
+          if (window.app) {
+            console.log('🎯 Инициализация touch handler...');
+            window.touchHandler = new TouchHandler(window.app);
+            console.log('✅ Адаптивная мобильная версия готова для экрана', window.innerWidth + 'px');
+          } else {
+            setTimeout(initMobile, 100);
+          }
+        };
+        
+        setTimeout(initMobile, 500);
+      } else {
+        console.log('🖥️ Desktop версия');
+      }
+    });
+    
+    // Отслеживание изменения ориентации
+    window.addEventListener('orientationchange', function() {
+      setTimeout(function() {
+        console.log('🔄 Ориентация изменена:', window.innerWidth + 'x' + window.innerHeight);
+        if (window.mobileUI) {
+          window.mobileUI.handleOrientationChange();
+        }
+      }, 100);
+    });
+  </script>
+</body>
+</html>

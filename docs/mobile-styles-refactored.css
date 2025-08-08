@@ -1,0 +1,283 @@
+/* =========================== */
+/* МОБИЛЬНЫЕ СТИЛИ - РЕФАКТОРИНГ */
+/* =========================== */
+
+/* Базовые адаптивные стили */
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+
+  .app-container {
+    flex-direction: row;
+  }
+
+  .sidebar {
+    display: none !important;
+  }
+
+  .main-content {
+    width: 100vw !important;
+    height: 100vh !important;
+    order: unset;
+  }
+
+  #canvas {
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* Мобильная панель инструментов */
+.mobile-toolbar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  gap: 8px;
+  background: var(--surface-elevated);
+  padding: 8px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--separator);
+  z-index: 1000;
+  backdrop-filter: blur(20px);
+  max-width: 90vw;
+}
+
+@media (max-width: 768px) {
+  .mobile-toolbar {
+    display: flex;
+  }
+}
+
+.mobile-tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 48px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.mobile-tool-btn:hover,
+.mobile-tool-btn.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  transform: scale(1.05);
+}
+
+.mobile-tool-btn svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.mobile-tool-btn:active svg {
+  transform: scale(0.95);
+}
+
+/* Боковая панель настроек */
+.mobile-settings-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.mobile-settings-open .mobile-settings-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-settings-panel {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 85vw;
+  max-width: 350px;
+  height: 100vh;
+  background: var(--surface);
+  z-index: 2000;
+  transition: right 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+}
+
+.mobile-settings-open .mobile-settings-panel {
+  right: 0;
+}
+
+.mobile-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--separator);
+  background: var(--surface-secondary);
+}
+
+.mobile-settings-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mobile-close-btn {
+  background: var(--surface);
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  padding: 8px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-close-btn:hover {
+  background: var(--danger);
+  color: white;
+  border-color: var(--danger);
+}
+
+.mobile-settings-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Оптимизация контента в мобильной панели */
+.mobile-settings-content .view-toggle {
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.mobile-settings-content .view-btn {
+  padding: 12px 16px;
+  font-size: 14px;
+  min-height: 44px;
+}
+
+.mobile-settings-content .control-group {
+  margin-bottom: 16px;
+}
+
+.mobile-settings-content .input-field {
+  padding: 12px;
+  font-size: 16px; /* Предотвращает zoom на iOS */
+  min-height: 44px;
+}
+
+.mobile-settings-content .canvas-btn,
+.mobile-settings-content #apply {
+  padding: 12px 16px;
+  font-size: 14px;
+  min-height: 44px;
+  width: 100%;
+}
+
+/* Мобильные уведомления */
+.mobile-notifications {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  pointer-events: none;
+  max-width: 90vw;
+}
+
+.mobile-notification {
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  animation: slideInOut 2.5s ease-in-out;
+  backdrop-filter: blur(10px);
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes slideInOut {
+  0%, 100% { 
+    opacity: 0; 
+    transform: translateY(-20px) scale(0.9); 
+  }
+  15%, 85% { 
+    opacity: 1; 
+    transform: translateY(0) scale(1); 
+  }
+}
+
+/* Touch-friendly стили */
+@media (hover: none) and (pointer: coarse) {
+  .mobile-tool-btn,
+  .mobile-close-btn,
+  .mobile-settings-content .view-btn,
+  .mobile-settings-content .canvas-btn,
+  .mobile-settings-content .input-field {
+    min-height: 44px;
+  }
+}
+
+/* Скрытие на больших экранах */
+@media (min-width: 769px) {
+  .mobile-toolbar,
+  .mobile-settings-panel,
+  .mobile-settings-overlay {
+    display: none !important;
+  }
+}
+
+/* Поддержка iPhone safe areas */
+@supports (-webkit-appearance: none) {
+  @media (max-width: 768px) {
+    .mobile-toolbar {
+      bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-notifications {
+      top: calc(20px + env(safe-area-inset-top));
+    }
+  }
+}
+
+/* Плавные переходы */
+@media (max-width: 768px) {
+  .main-content {
+    transition: all 0.3s ease;
+  }
+  
+  .mobile-settings-content {
+    -webkit-overflow-scrolling: touch;
+  }
+}
